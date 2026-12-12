@@ -1,10 +1,10 @@
 <!-- COMMIT_STATUS START -->
 > **커밋 상태**
-> - 기준 커밋: `eb7bab8ef3d51720dfbb57d867c537410e654b67` (`release/1.2.0`)
-> - 최근 커밋: `eb7bab8ef3d5` chore(release): record the 1.3.0+91 production release and add ios submit_uploaded
-> - 커밋 일시: `2026-11-22T10:57:15+09:00`
-> - 워킹트리: `dirty (9 files)`
-> - 문서 갱신: `2026-11-22 10:57:15 +0900`
+> - 기준 커밋: `5bbd2bd206a51e08fe68e20e58eb189a7dd29cf6` (`release/1.2.0`)
+> - 최근 커밋: `5bbd2bd206a5` docs: record the cohort funnel, review prompt, iOS push failure and English invite page
+> - 커밋 일시: `2026-12-12T22:15:21+09:00`
+> - 워킹트리: `dirty (27 files)`
+> - 문서 갱신: `2026-12-12 22:15:21 +0900`
 <!-- COMMIT_STATUS END -->
 
 # 분석 이벤트 사전 (Analytics Events)
