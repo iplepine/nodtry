@@ -65,6 +65,7 @@
 ## 측정 메모
 - 디버그 빌드는 Analytics 수집이 꺼져 있다. 릴리스 빌드 + DebugView로 퍼널 8종을 확인한다(BT-009).
 - 연결까지 시간 중앙값은 Firebase → BigQuery 연결 또는 `partner_connected.minutes_since_invite` 추가가 필요하다(장영실 결정).
+- 초대→연결(72시간)·첫 운동·기록 기준 복귀는 서버 데이터로 가입 코호트별로 뽑을 수 있다: `scripts/stats/cohort_funnel.js`(2026-12-12 추가, `../operations/ANALYTICS_EVENTS.md` §9). 첫 실행(2026-12-12, 10/19 이후 가입 116명): 연결 7일 58%, 초대→연결 72시간 53%(17/32), 첫 운동 7일 연결 76% vs 혼자 9%, 7~13일차 운동 19%. 상세 `../work/REMAINING_IMPROVEMENTS.md` §5.
 - `partner_connected{role=inviter}`는 초대자 앱이 살아 있을 때만 기록된다. 초대→연결 비율은 `invitee` 기준으로도 함께 본다.
 
 ## 폐기된 파일럿 지표 (이력)

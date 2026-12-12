@@ -32,7 +32,7 @@
 | `partner_reacted` ★ | 신규 | 짝꿍이 원탭 인정(지금·기록 탭) | `latency_bucket`: `lt_5m`·`5m_30m`·`30m_2h`·`2h_6h`·`6h_24h`·`gt_24h`·`unknown` / `surface`: `now`·`now_note`·`history`·`history_note` / `reaction`(이모지) / `has_photo` |
 | `duo_done_day` ★ | 신규 | 오늘이 둘운완 데이가 되면 기기당 하루 1회 | `streak` |
 | `share_card_shared` ★ | 신규 | 공유 카드가 나감(`unknown`도 공유로 셈) | `target`: `kakao`·`instagram`·`save`·`copy`·`other`·`unknown` / `trigger`: `today`·`milestone`·`manual` / `streak` |
-| `review_prompt_shown` ★ | 신규 | in_app_review 요청(OS가 실제 표시 결정) | `trigger`: `first_duo_day`·`third_props` / `count`(누적 요청 수) |
+| `review_prompt_shown` ★ | 변경 | in_app_review 요청(OS가 실제 표시 결정) | `trigger`: `first_duo_day`·`third_props`·`workout_days_5`·`workout_days_20`(뒤 2개는 다음 릴리스부터, 운동한 날 5일·20일째에 그날 운동을 기록한 사용자, 짝꿍 없어도 요청) / `count`(누적 요청 수, 최대 3) |
 
 ## 2. 연결·계정
 | 이벤트 | 상태 | 파라미터 / 메모 |
@@ -90,6 +90,7 @@ GA 맞춤 측정기준으로 `source`, `months_ago`, `challenge`, `phase`를 등
 | `locale_changed` | 기존 | `locale` |
 | `theme_changed` | 미발생 | 테마 선택 숨김 |
 | `focus_timer_started` / `_completed` / `_cancelled` | 미발생 | 집중 타이머 숨김. `duration_min`, `elapsed_min`, `manual` |
+| `review_link_tapped` | 신규(다음 릴리스) | 설정 > 지원의 `별점 남기기`를 눌러 스토어 리뷰 화면을 열었다. `surface`: `settings`. 사용자가 직접 누른 것이라 요청 횟수(최대 3)에 넣지 않는다 |
 | `donation_initiated` | 기존 | `product_id` |
 | `purchase` (예약) | 기존 | `value`, `currency`, `items` |
 | `purchase_failed` | 기존 | `reason` |
@@ -123,3 +124,13 @@ GA 맞춤 측정기준으로 `source`, `months_ago`, `challenge`, `phase`를 등
 | `cheers` | 그날 인정·응원·똑똑 등 `cheers` 문서 수 |
 | `totalUsers`, `totalCouples`, `activePlans` | 집계 시점 누적/현재 값 |
 | `computedAt` | 기록 시각 |
+
+## 9. 가입 코호트 퍼널 (읽기 전용 스크립트)
+같은 가입자를 단계별로 따라가는 집계는 `scripts/stats/cohort_funnel.js`로 뽑는다(계산식 `functions/src/cohortFunnel.ts`). 가입 주(월요일 시작, KST)별로 72시간 안 초대 공유·연결, 초대→연결 72시간, 7일 안 첫 약속·첫 운동, 다음 날·1~6일차·7~13일차 운동, 짝꿍 연결 여부별 비교를 낸다. 값은 `해당/대상 (비율)`이고 대상은 측정 기간이 지난 사람만 센다.
+
+```bash
+node scripts/stats/cohort_funnel.js --project nod-try --weeks 8
+```
+
+- 쓰기 없음. uid·이름·코드는 출력하지 않는다. 인증은 Application Default Credentials 또는 `GOOGLE_APPLICATION_CREDENTIALS`.
+- 한계: 복귀는 `했어` 기록 기준이다(앱만 열어 본 날은 GA4 리텐션에서 본다). 탈퇴한 계정은 빠진다. 연결은 남아 있는 `relations` 문서와 `invites.connectedAt`(초대한 쪽, 1.2.0+)으로 판단하므로 연결을 끊은 초대받은 쪽은 미연결로 잡힌다. 테스트 계정이 섞여 있다.
