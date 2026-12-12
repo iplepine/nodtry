@@ -602,6 +602,18 @@ void main() {
     expect(countVerificationsReceived(const []), 0);
   });
 
+  test('countWorkoutDays counts a day once across promises', () {
+    expect(
+      countWorkoutDays([
+        plan(id: 'x', days: [1], completed: [mon, tue]),
+        // Tuesday again on another promise, and a rest day that is no workout.
+        plan(id: 'y', days: [1], completed: [tue, wed], rested: [thu]),
+      ]),
+      3,
+    );
+    expect(countWorkoutDays(const []), 0);
+  });
+
   group('only days as a couple count (linkedSince)', () {
     // The inviter sets a promise and works out Mon–Wed alone (spec §4.1: the
     // promise comes first); the partner, with no plans, links on Thursday.

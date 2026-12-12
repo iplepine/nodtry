@@ -230,9 +230,13 @@ class AnalyticsEvent {
   /// monthly recap card went out.
   static const recapShared = 'recap_shared';
 
-  /// `{trigger: first_duo_day|third_props, count}` — in_app_review was asked
-  /// (the OS decides whether it actually shows).
+  /// `{trigger: first_duo_day|third_props|workout_days_5|workout_days_20,
+  /// count}` — in_app_review was asked (the OS decides whether it actually
+  /// shows).
   static const reviewPromptShown = 'review_prompt_shown';
+
+  /// `{surface: settings}` — the "별점 남기기" link opened the store page.
+  static const reviewLinkTapped = 'review_link_tapped';
 
   /// `{kind: coming|pass}` — one-tap answer to a knock.
   static const pokeReplied = 'poke_replied';

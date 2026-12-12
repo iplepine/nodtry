@@ -122,8 +122,9 @@ Future<bool> logDuoDoneDayOnce(DuoStats stats, DuoMomentsStore store) async {
 /// The duo step of the home prompts: logs the duo day, offers the share card
 /// (once a day / once per milestone) or — on the first days of a month, when
 /// no share card was offered — last month's recap (once per month), then —
-/// never blocking — asks for a store review after the first duo day or the
-/// 3rd 인정. Returns whether a sheet was shown.
+/// never blocking — asks for a store review after the first duo day, the 3rd
+/// 인정, or the 5th and 20th workout day (solo users too). Returns whether a
+/// sheet was shown.
 Future<bool> runDuoMomentPrompts(BuildContext context, WidgetRef ref) async {
   final SharedPreferences prefs;
   try {
@@ -159,9 +160,7 @@ Future<bool> runDuoMomentPrompts(BuildContext context, WidgetRef ref) async {
     final today = stats.today.date;
     DuoRecap? lastMonth;
     try {
-      lastMonth = ref.read(
-        duoRecapProvider(recapMonthOf(today, monthsAgo: 1)),
-      );
+      lastMonth = ref.read(duoRecapProvider(recapMonthOf(today, monthsAgo: 1)));
     } catch (e) {
       debugPrint('[DuoMoments] no recap offer: $e');
     }
@@ -184,13 +183,14 @@ Future<bool> runDuoMomentPrompts(BuildContext context, WidgetRef ref) async {
   }
 
   // After the share sheet is gone, so the OS dialog never covers it.
+  final myPlans = ref.read(myDuoPlansProvider) ?? const [];
   await maybeRequestReview(
     store: ReviewPromptStore(prefs),
     requester: ref.read(reviewRequesterProvider),
     hadDuoDay: stats.hasPartner && (stats.todayIsDuoDone || stats.streak > 0),
-    propsReceived: countVerificationsReceived(
-      ref.read(myDuoPlansProvider) ?? const [],
-    ),
+    propsReceived: countVerificationsReceived(myPlans),
+    workoutDays: countWorkoutDays(myPlans),
+    workedOutToday: stats.today.me.isDone,
   );
   return shown;
 }

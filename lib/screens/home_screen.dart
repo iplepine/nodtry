@@ -253,6 +253,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         if (next != null && previous != next) _schedulePrompts();
       },
     );
+    // A new workout day can make the workout-day review request due (solo
+    // users too, whose duo stats never change).
+    ref.listen(
+      myDuoPlansProvider.select(
+        (plans) => plans == null ? null : countWorkoutDays(plans),
+      ),
+      (previous, next) {
+        if (next != null && previous != next) _schedulePrompts();
+      },
+    );
 
     // When the banner is shown it consumes the top safe area itself, so strip
     // the tabs' top inset to avoid a double gap below it.

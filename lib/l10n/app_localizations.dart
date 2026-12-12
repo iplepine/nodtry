@@ -1232,6 +1232,18 @@ abstract class AppLocalizations {
   /// **'A warm cup of coffee goes a long way!'**
   String get settingsCoffeeSubtitle;
 
+  /// Settings link that opens the store page where a review is written
+  ///
+  /// In en, this message translates to:
+  /// **'Rate DuoDone'**
+  String get settingsRateApp;
+
+  /// Subtitle of the settings link to the store review page
+  ///
+  /// In en, this message translates to:
+  /// **'If DuoDone helps, a rating helps us too'**
+  String get settingsRateAppSubtitle;
+
   /// Subtitle shown while the coffee tip purchase is in progress
   ///
   /// In en, this message translates to:

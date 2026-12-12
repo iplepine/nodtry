@@ -276,6 +276,8 @@
   "historyTapToChange": "탭해서 상태 변경하기",
   "settingsBuyDeveloperCoffee": "개발자에게 커피 사주기",
   "settingsCoffeeSubtitle": "따뜻한 커피 한 잔이 큰 힘이 돼요!",
+  "settingsRateApp": "별점 남기기",
+  "settingsRateAppSubtitle": "둘운완이 도움이 됐다면 별점으로 알려 주세요",
   "settingsCoffeePurchasing": "결제 처리 중...",
   "settingsStoreUnavailable": "스토어와 연결할 수 없어요. (설정 확인 필요)",
   "settingsCoffeeThanks": "커피 고마워요! ☕",

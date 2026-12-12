@@ -492,3 +492,13 @@ int countVerificationsReceived(Iterable<Plan> myPlans) {
   }
   return count;
 }
+
+/// The days the owner of [myPlans] worked out: a day counts once however
+/// many promises were done on it. Drives the workout-day review prompts.
+int countWorkoutDays(Iterable<Plan> myPlans) {
+  final days = <int>{};
+  for (final plan in myPlans) {
+    days.addAll(_keys(plan.completedDates));
+  }
+  return days.length;
+}

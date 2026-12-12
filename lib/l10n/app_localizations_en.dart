@@ -616,6 +616,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCoffeeSubtitle => 'A warm cup of coffee goes a long way!';
 
   @override
+  String get settingsRateApp => 'Rate DuoDone';
+
+  @override
+  String get settingsRateAppSubtitle =>
+      'If DuoDone helps, a rating helps us too';
+
+  @override
   String get settingsCoffeePurchasing => 'Processing payment...';
 
   @override

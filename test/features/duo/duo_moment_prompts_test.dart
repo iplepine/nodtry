@@ -21,14 +21,19 @@ class _Requester implements ReviewRequester {
   Future<void> requestReview() async => requests++;
 }
 
-DuoStats _stats({required bool duoToday, int streak = 3}) {
+DuoStats _stats({
+  required bool duoToday,
+  int streak = 3,
+  bool hasPartner = true,
+  bool meDone = true,
+}) {
   final now = DateTime.now();
   final date = DateTime(now.year, now.month, now.day);
   final today = DuoDay(
     date: date,
-    me: const DuoPersonDay(
-      status: DuoDayStatus.done,
-      doneWorkoutTypes: ['running'],
+    me: DuoPersonDay(
+      status: meDone ? DuoDayStatus.done : DuoDayStatus.pending,
+      doneWorkoutTypes: meDone ? const ['running'] : const [],
     ),
     partner: DuoPersonDay(
       status: duoToday ? DuoDayStatus.done : DuoDayStatus.pending,
@@ -52,12 +57,37 @@ DuoStats _stats({required bool duoToday, int streak = 3}) {
                 isToday: false,
               ),
     ],
-    hasPartner: true,
+    hasPartner: hasPartner,
+  );
+}
+
+/// A solo promise with a done record on each of the last [days] days.
+Plan _soloPlan({required int days}) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  return Plan(
+    id: 'solo',
+    userId: 'me',
+    startDate: DateTime(today.year, today.month, today.day - 30),
+    endDate: DateTime(today.year, today.month, today.day + 30, 23, 59, 59),
+    state: PlanState.active,
+    items: [
+      PlanItem(title: '운동', days: const [1, 2, 3, 4, 5, 6, 7], count: 7),
+    ],
+    createdAt: DateTime(today.year, today.month, today.day - 30),
+    completedDates: [
+      for (var i = 0; i < days; i++)
+        DateTime(today.year, today.month, today.day - i, 19),
+    ],
   );
 }
 
 Future<({SharedPreferences prefs, _Requester requester, List<bool> results})>
-_pump(WidgetTester tester, DuoStats stats) async {
+_pump(
+  WidgetTester tester,
+  DuoStats stats, {
+  List<Plan> myPlans = const <Plan>[],
+}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   final requester = _Requester();
@@ -67,7 +97,7 @@ _pump(WidgetTester tester, DuoStats stats) async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         duoStatsProvider.overrideWith((ref) => stats),
-        myDuoPlansProvider.overrideWith((ref) => const <Plan>[]),
+        myDuoPlansProvider.overrideWith((ref) => myPlans),
         partnerLabelProvider.overrideWithValue(
           const PartnerLabel(partnerUid: 'p', nickname: '자기'),
         ),
@@ -125,5 +155,47 @@ void main() {
     expect(find.byType(DuoShareSheet), findsNothing);
     expect(h.results, [false]);
     expect(h.requester.requests, 0);
+  });
+
+  testWidgets('a solo user is asked on their 5th workout day', (tester) async {
+    final h = await _pump(
+      tester,
+      _stats(duoToday: false, streak: 0, hasPartner: false),
+      myPlans: [_soloPlan(days: 5)],
+    );
+    await tester.tap(find.text('run'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DuoShareSheet), findsNothing);
+    expect(h.requester.requests, 1);
+    expect(h.prefs.getStringList(ReviewPromptPrefKeys.fired), [
+      'workout_days_5',
+    ]);
+
+    // Once per trigger.
+    await tester.tap(find.text('run'));
+    await tester.pumpAndSettle();
+    expect(h.requester.requests, 1);
+  });
+
+  testWidgets('no ask with fewer days, or without a workout today', (
+    tester,
+  ) async {
+    final few = await _pump(
+      tester,
+      _stats(duoToday: false, streak: 0, hasPartner: false),
+      myPlans: [_soloPlan(days: 4)],
+    );
+    await tester.tap(find.text('run'));
+    await tester.pumpAndSettle();
+    expect(few.requester.requests, 0);
+
+    final notToday = await _pump(
+      tester,
+      _stats(duoToday: false, streak: 0, hasPartner: false, meDone: false),
+      myPlans: [_soloPlan(days: 9)],
+    );
+    await tester.tap(find.text('run'));
+    await tester.pumpAndSettle();
+    expect(notToday.requester.requests, 0);
   });
 }

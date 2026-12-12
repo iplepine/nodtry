@@ -224,6 +224,105 @@ void main() {
       );
     });
 
+    test('workout days ask a solo user, only on a day they worked out', () {
+      ReviewTrigger? due({
+        required int days,
+        bool today = true,
+        Set<String> fired = const {},
+        int shown = 0,
+      }) => dueReviewTrigger(
+        hadDuoDay: false,
+        propsReceived: 0,
+        promptsShown: shown,
+        fired: fired,
+        workoutDays: days,
+        workedOutToday: today,
+      );
+
+      expect(due(days: kReviewWorkoutDays - 1), isNull);
+      expect(due(days: kReviewWorkoutDays), ReviewTrigger.workoutDays);
+      // Opening the app without a workout today never asks.
+      expect(due(days: kReviewWorkoutDays, today: false), isNull);
+      expect(due(days: 40, today: false), isNull);
+      // Asked at the 5th day: nothing more until the 20th.
+      final askedAtFive = {ReviewTrigger.workoutDays.id};
+      expect(due(days: 12, fired: askedAtFive, shown: 1), isNull);
+      expect(
+        due(days: kReviewManyWorkoutDays, fired: askedAtFive, shown: 1),
+        ReviewTrigger.manyWorkoutDays,
+      );
+      // Someone already past 20 days is asked once, not twice.
+      expect(due(days: 40), ReviewTrigger.manyWorkoutDays);
+      expect(
+        due(days: 41, fired: {ReviewTrigger.manyWorkoutDays.id}, shown: 1),
+        isNull,
+      );
+      // The total cap still holds.
+      expect(due(days: 40, shown: kMaxReviewPrompts), isNull);
+    });
+
+    test('the couple moments come before the workout days', () {
+      expect(
+        dueReviewTrigger(
+          hadDuoDay: true,
+          propsReceived: 3,
+          promptsShown: 0,
+          fired: const {},
+          workoutDays: 30,
+          workedOutToday: true,
+        ),
+        ReviewTrigger.firstDuoDay,
+      );
+    });
+
+    test('the workout-day ask is recorded with its trigger id', () async {
+      SharedPreferences.setMockInitialValues({});
+      final store = ReviewPromptStore(await SharedPreferences.getInstance());
+      final requester = _Requester();
+
+      expect(
+        await maybeRequestReview(
+          store: store,
+          requester: requester,
+          hadDuoDay: false,
+          propsReceived: 0,
+          workoutDays: 5,
+          workedOutToday: true,
+        ),
+        ReviewTrigger.workoutDays,
+      );
+      expect(store.fired, {'workout_days_5'});
+      expect(store.promptsShown, 1);
+      expect(
+        await maybeRequestReview(
+          store: store,
+          requester: requester,
+          hadDuoDay: false,
+          propsReceived: 0,
+          workoutDays: 6,
+          workedOutToday: true,
+        ),
+        isNull,
+      );
+      expect(requester.requests, 1);
+    });
+
+    test('the store link reports whether the page opened', () async {
+      var opened = 0;
+      expect(
+        await openStoreReviewPage(() async => opened++, surface: 'settings'),
+        isTrue,
+      );
+      expect(opened, 1);
+      expect(
+        await openStoreReviewPage(
+          () async => throw StateError('no store'),
+          surface: 'settings',
+        ),
+        isFalse,
+      );
+    });
+
     test('never more than 3 asks in total', () {
       expect(kMaxReviewPrompts, 3);
       expect(

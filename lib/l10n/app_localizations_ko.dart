@@ -604,6 +604,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsCoffeeSubtitle => '따뜻한 커피 한 잔이 큰 힘이 돼요!';
 
   @override
+  String get settingsRateApp => '별점 남기기';
+
+  @override
+  String get settingsRateAppSubtitle => '둘운완이 도움이 됐다면 별점으로 알려 주세요';
+
+  @override
   String get settingsCoffeePurchasing => '결제 처리 중...';
 
   @override

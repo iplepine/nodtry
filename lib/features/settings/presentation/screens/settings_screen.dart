@@ -13,6 +13,7 @@ import '../../../../routes/app_router.dart';
 import '../../../../providers/repository_provider.dart';
 import '../../../../utils/ui_error_codes.dart';
 import '../../../../core/legal_links.dart';
+import '../../../duo/application/review_prompt.dart';
 import '../../../proof/domain/proof_labels.dart' show kSupportEmail;
 
 // Coffee tip IAP (`donation_coffee`, consumable). Re-enabled for 1.2.0+89:
@@ -91,9 +92,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       // ever looked at withdraw transitions, so a failed sign-out said nothing.
       final code = next.value?.errorMessage;
       if (code != null && previous?.value?.errorMessage != code) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_settingsErrorText(l10n, code))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_settingsErrorText(l10n, code))));
       }
     });
 
@@ -219,6 +220,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                _buildLinkOption(
+                  key: const ValueKey('settings-rate-app'),
+                  title: l10n.settingsRateApp,
+                  subtitle: l10n.settingsRateAppSubtitle,
+                  onTap: _openStoreReviewPage,
+                ),
+                const SizedBox(height: 12),
                 _buildDonationOption(context, ref),
                 const SizedBox(height: 32),
               ],
@@ -287,6 +295,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  /// The store page where a review is written. Opened only when the person
+  /// taps the link (the OS prompt is asked elsewhere, see review_prompt.dart).
+  Future<void> _openStoreReviewPage() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final opened = await openStoreReviewPage(
+      ref.read(storeReviewPageOpenerProvider),
+      surface: 'settings',
+    );
+    if (!opened) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.settingsStoreUnavailable)),
+      );
+    }
+  }
+
   Widget _buildLinkOption({
     required Key key,
     required String title,
@@ -334,7 +358,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ],
                   ),
                 ),
-                Icon(Icons.open_in_new, size: 18, color: AppColors.textDisabled),
+                Icon(
+                  Icons.open_in_new,
+                  size: 18,
+                  color: AppColors.textDisabled,
+                ),
               ],
             ),
           ),

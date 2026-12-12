@@ -623,6 +623,14 @@
   "@settingsCoffeeSubtitle": {
     "description": "Subtitle encouraging the user to tip the developer"
   },
+  "settingsRateApp": "Rate DuoDone",
+  "@settingsRateApp": {
+    "description": "Settings link that opens the store page where a review is written"
+  },
+  "settingsRateAppSubtitle": "If DuoDone helps, a rating helps us too",
+  "@settingsRateAppSubtitle": {
+    "description": "Subtitle of the settings link to the store review page"
+  },
   "settingsCoffeePurchasing": "Processing payment...",
   "@settingsCoffeePurchasing": {
     "description": "Subtitle shown while the coffee tip purchase is in progress"
