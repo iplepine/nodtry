@@ -8,6 +8,8 @@
         "test:functions": "node --test --test-concurrency=1 functions/*.test.js",
         "emulators:rules": "firebase emulators:exec --only firestore,storage --project demo-duounwan \"npm test\"",
         "emulators:rules-next": "firebase emulators:exec --config ../firebase.next.json --only firestore,storage --project demo-duounwan \"npm run test:next\"",
+        "test:stats": "node --test --test-concurrency=1 stats/*.test.js",
+        "emulators:stats": "npm --prefix ../functions run build && firebase emulators:exec --only firestore --project demo-duounwan \"npm run test:stats\"",
         "emulators:functions": "npm --prefix ../functions run build && PATH=\"${JAVA_HOME:+$JAVA_HOME/bin:}$PATH\" npx -y firebase-tools@15 emulators:exec --only auth,firestore,functions,storage --project demo-duounwan \"npm run test:functions\""
     },
     "engines": {
