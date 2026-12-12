@@ -12,6 +12,48 @@
   // Same shape the app accepts: 8 upper-case letters/digits.
   var CODE_PATTERN = /^[A-Z0-9]{8}$/;
 
+  // The pages are written in Korean. Anyone whose browser is not set to
+  // Korean gets English: the texts below, and each element's data-en.
+  var STRINGS = {
+    ko: {
+      copyAndGet: "코드 복사하고 앱 받기",
+      get: "앱 받기",
+      openOnPhone: "휴대폰에서 이 링크를 열면 바로 설치할 수 있어요.",
+      copied: "코드를 복사했어요! ",
+      copiedInstall: "코드를 복사했어요! 앱을 설치하고 초대 코드에 붙여 넣어 주세요.",
+      typeCode: "앱을 설치하고 위의 코드를 입력해 주세요."
+    },
+    en: {
+      inviteTitle: "DuoDone — Partner invite",
+      getTitle: "DuoDone — You actually do it when two are watching",
+      copyAndGet: "Copy the code and get the app",
+      get: "Get the app",
+      openOnPhone: "Open this link on your phone to install the app.",
+      copied: "Code copied! ",
+      copiedInstall: "Code copied! Install the app and paste it as the invite code.",
+      typeCode: "Install the app and enter the code above."
+    }
+  };
+
+  // ?lang=ko|en wins (for checking a page); otherwise the browser's language.
+  function pageLanguage() {
+    var forced = /[?&]lang=(ko|en)\b/.exec(window.location.search);
+    if (forced) return forced[1];
+    var languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    return /^ko\b/i.test(languages[0] || "") ? "ko" : "en";
+  }
+
+  function translatePage(mode) {
+    document.documentElement.lang = "en";
+    document.title = mode === "invite" ? STRINGS.en.inviteTitle : STRINGS.en.getTitle;
+    var texts = document.querySelectorAll("[data-en]");
+    for (var i = 0; i < texts.length; i++) texts[i].textContent = texts[i].getAttribute("data-en");
+    var labels = document.querySelectorAll("[data-en-aria-label]");
+    for (var j = 0; j < labels.length; j++) {
+      labels[j].setAttribute("aria-label", labels[j].getAttribute("data-en-aria-label"));
+    }
+  }
+
   function platform() {
     var ua = navigator.userAgent || "";
     if (/android/i.test(ua)) return "android";
@@ -97,6 +139,9 @@
   function init() {
     var mode = document.body.getAttribute("data-mode");
     var os = platform();
+    var language = pageLanguage();
+    var t = STRINGS[language];
+    if (language === "en") translatePage(mode);
     var code = mode === "invite" ? readCode() : null;
 
     var codeCard = document.getElementById("code-card");
@@ -122,12 +167,14 @@
       if (code) {
         codeText.textContent = code;
         codeCard.hidden = false;
-        cta.textContent = "코드 복사하고 앱 받기";
+        cta.textContent = t.copyAndGet;
       } else {
         codeCard.hidden = true;
         missing.hidden = false;
-        cta.textContent = "앱 받기";
+        cta.textContent = t.get;
       }
+    } else {
+      cta.textContent = t.get;
     }
 
     // On a computer there is no store to jump to: show both links.
@@ -144,7 +191,7 @@
         window.location.href = url;
       } else {
         stores.hidden = false;
-        setStatus("휴대폰에서 이 링크를 열면 바로 설치할 수 있어요.", false);
+        setStatus(t.openOnPhone, false);
       }
     }
 
@@ -156,16 +203,13 @@
       copyText(code).then(function (copied) {
         if (os === "other") {
           stores.hidden = false;
-          setStatus(
-            (copied ? "코드를 복사했어요! " : "") + "휴대폰에서 이 링크를 열면 바로 설치할 수 있어요.",
-            copied
-          );
+          setStatus((copied ? t.copied : "") + t.openOnPhone, copied);
           return;
         }
         if (copied) {
-          setStatus("코드를 복사했어요! 앱을 설치하고 초대 코드에 붙여 넣어 주세요.", true);
+          setStatus(t.copiedInstall, true);
         } else {
-          setStatus("앱을 설치하고 위의 코드를 입력해 주세요.", false);
+          setStatus(t.typeCode, false);
         }
         // Give people a moment to see that the code was copied.
         window.setTimeout(goToStore, 700);

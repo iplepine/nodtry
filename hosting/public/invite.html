@@ -35,24 +35,24 @@
   <main class="page">
     <div class="brand">
       <img class="icon" src="/favicon.svg" alt="" width="88" height="88">
-      <div class="name">둘운완</div>
+      <div class="name" data-en="DuoDone">둘운완</div>
     </div>
 
-    <h1>짝꿍이 운동 약속을<br>봐 달래요 💌</h1>
-    <p class="lead">앱을 설치하고 초대 코드를 입력하면<br>바로 연결돼요.</p>
+    <h1 data-en="Your partner wants you to back their workout promise 💌">짝꿍이 운동 약속을<br>봐 달래요 💌</h1>
+    <p class="lead" data-en="Get the app and enter the invite code to connect right away.">앱을 설치하고 초대 코드를 입력하면<br>바로 연결돼요.</p>
 
-    <section class="code-card" id="code-card" aria-label="초대 코드" hidden>
-      <span class="code-label">초대 코드</span>
+    <section class="code-card" id="code-card" aria-label="초대 코드" data-en-aria-label="Invite code" hidden>
+      <span class="code-label" data-en="Invite code">초대 코드</span>
       <p class="code" id="code"></p>
     </section>
-    <p class="lead" id="missing" hidden>코드를 찾지 못했어요. 받은 메시지에 있는 코드를 앱에서 직접 입력해 주세요.</p>
+    <p class="lead" id="missing" data-en="We couldn't find the code. Enter the code from the message you got in the app." hidden>코드를 찾지 못했어요. 받은 메시지에 있는 코드를 앱에서 직접 입력해 주세요.</p>
 
     <!-- Phones only, when there is a code: opens the installed app at this invite. -->
-    <a class="button secondary" id="open-app" href="#" hidden>이미 앱이 있다면 앱에서 열기</a>
+    <a class="button secondary" id="open-app" href="#" data-en="Already have the app? Open it" hidden>이미 앱이 있다면 앱에서 열기</a>
     <button type="button" class="button" id="cta">코드 복사하고 앱 받기</button>
     <p class="status" id="status" role="status" aria-live="polite"></p>
 
-    <nav class="stores" id="stores" aria-label="앱 받기" hidden>
+    <nav class="stores" id="stores" aria-label="앱 받기" data-en-aria-label="Get the app" hidden>
       <a id="app-store" href="https://apps.apple.com/kr/app/id6761373605" rel="noopener">App Store</a>
       <a id="play-store" href="https://play.google.com/store/apps/details?id=com.devho.nodtry.app" rel="noopener">Google Play</a>
     </nav>
@@ -62,12 +62,12 @@
     </noscript>
 
     <ul class="points">
-      <li><span class="emoji" aria-hidden="true">📸</span><span>운동하면 인증샷 한 장</span></li>
-      <li><span class="emoji" aria-hidden="true">❤️</span><span>짝꿍이 원탭으로 인정</span></li>
-      <li><span class="emoji" aria-hidden="true">✊</span><span>안 하면 짝꿍이 똑똑</span></li>
+      <li><span class="emoji" aria-hidden="true">📸</span><span data-en="Work out, snap one proof photo">운동하면 인증샷 한 장</span></li>
+      <li><span class="emoji" aria-hidden="true">❤️</span><span data-en="Your partner gives props in one tap">짝꿍이 원탭으로 인정</span></li>
+      <li><span class="emoji" aria-hidden="true">✊</span><span data-en="Skip it and your partner knocks">안 하면 짝꿍이 똑똑</span></li>
     </ul>
 
-    <p class="foot">혼자선 미루는 운동, 둘이 보면 진짜 하게 돼요.</p>
+    <p class="foot" data-en="Workouts you put off alone actually happen when two are watching.">혼자선 미루는 운동, 둘이 보면 진짜 하게 돼요.</p>
   </main>
   <script src="/assets/landing.js" defer></script>
 </body>
