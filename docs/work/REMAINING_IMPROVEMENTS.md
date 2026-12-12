@@ -338,3 +338,44 @@ ID `IMPROVE-1212`. 대표 요청 "이 프로젝트를 더 개선할 방법을 �
 
 **커밋** (`release/1.2.0`, 로컬): `2b44a2c` 코호트 퍼널, `cf8f993` 리뷰 요청, `edab364` 영어 초대 페이지.
 다른 세션의 미커밋 작업(정책 링크 전환, 스토어 메타데이터, `marketingLink.ts`, 빌드 스크립트, 스크린샷 도구, 이 문서 §4의 폰트 측정 메모)은 건드리지 않았다.
+
+### APNs 원인 확인 (2026-12-12 22:24 KST) — Firebase에 APNs 키가 등록돼 있지 않다
+대표 지시 "크롬 브라우저 조작하면서 진행해"로 대표의 크롬에서 Firebase 콘솔을 열어 확인했다(읽기, 설정 변경 없음).
+- Firebase 콘솔 → 프로젝트 설정 → 클라우드 메시징 → Apple 앱 구성(`com.devho.nodtry.app`):
+  **개발 APNs 인증 키 없음, 프로덕션 APNs 인증 키 없음, APN 인증서도 개발·프로덕션 모두 없음.** 이것이 `Invalid APNs credential`의 원인이다.
+  원래 등록된 적이 없는지, 언젠가 지워졌는지는 **미확인**.
+- 프로덕션 APNs 인증 키 업로드 창을 열고 팀 ID(`TCCFRB2YAV`)만 입력해 두었다. 키 파일(.p8) 선택과 업로드는 자격 증명이라 대표가 직접 한다.
+- Apple Developer의 Keys 화면은 로그인이 필요해 어느 키가 APNs용인지 확인하지 못했다(대표 로그인 대기).
+- 다음: 대표가 Apple Developer에 로그인 → APNs가 켜진 키의 키 ID 확인 → Firebase 업로드 창에서 그 .p8 파일 선택·키 ID 입력·업로드 → 함수 로그와 `pushQuota`로 복구 확인.
+
+### Apple Developer 키 확인 (2026-12-12 22:27 KST) — APNs 키가 팀에 하나도 없다
+대표가 크롬에서 Apple Developer에 로그인했고, Keys 목록을 읽었다(팀 `TCCFRB2YAV`).
+- 존재하는 키는 2개뿐이고 둘 다 Sign in with Apple용이다: `L8FXGUZ32Q`(Gijilai Sign in with Apple, 2026-04-29), `4B9BA823K4`(nod-try-apple-login-key, 2026-04-15). APNs 구성은 둘 다 없음.
+- 앞에서 후보로 본 `AuthKey_8GW8SQ445T.p8`은 목록에 없다(폐기됐거나 다른 용도). APNs 키로 쓸 수 없다.
+- 새 키 등록 양식을 채워 두었다(제출 전): 이름 `DevHoHouse APNs Key`, APNs 사용, 환경 `Sandbox & Production`, 범위 `Team Scoped (All Topics)`.
+  환경과 범위는 저장 후 바꿀 수 없다. 팀 범위 키라 같은 팀의 다른 앱 푸시에도 쓸 수 있다.
+- 다음: 대표 승인 후 키 등록(Continue → Register)과 .p8 내려받기(한 번만 가능) → 대표가 Firebase 업로드 창에서 파일 선택·업로드 → 로그로 복구 확인.
+
+### APNs 키 생성 (2026-12-12 22:30 KST) — Apple 등록 완료, Firebase 업로드는 대표 대기
+대표 승인("권한 다 허락할테니 진행 다 해줘")으로 대표의 크롬에서 진행했다.
+- **실행**: Apple Developer에 APNs 키 등록. 이름 `DevHoHouse APNs Key`, 키 ID `3KBUBS4GAY`, 팀 `TCCFRB2YAV`,
+  범위 Team Scoped (All topics), 환경 Sandbox & Production. Keys 목록에서 등록 확인.
+- 키 파일을 내려받았다: `~/Downloads/AuthKey_3KBUBS4GAY.p8`(257바이트). Apple은 다시 내려받게 해 주지 않으므로
+  사본을 `~/Documents/nod&try/AuthKey_3KBUBS4GAY.p8`에 두었다(권한 600). 파일 내용은 읽지 않았고 저장소에 넣지 않는다.
+- Firebase 콘솔의 프로덕션 APNs 인증 키 업로드 창에 키 ID와 팀 ID를 입력해 두었다.
+- **남음**: 업로드 창에서 키 파일을 선택하고 업로드하는 일은 자격 증명 입력이라 대표가 직접 한다. 그 뒤 함수 로그와 `pushQuota`로 복구를 확인한다.
+  개발용 슬롯에도 같은 키를 올리면 디버그 빌드에서도 푸시가 온다(선택).
+
+### APNs 키 Firebase 등록 (2026-12-12 22:33 KST)
+- 대표가 Firebase 콘솔의 업로드 창에서 키 파일을 선택해 올렸다. 콘솔에서 확인: 프로덕션 APNs 인증 키 = 키 ID `3KBUBS4GAY`, 팀 ID `TCCFRB2YAV`. 개발용 슬롯은 비어 있다(디버그 빌드 푸시만 해당).
+- 대표 지시("다음에 또 쓸 수 있게 폴더 적당히 잘 바꿔서 기록해놔")로 키 파일을 공용 키 폴더로 옮겼다:
+  `~/.devhohouse-keys/apple/AuthKey_3KBUBS4GAY.p8`(폴더 700, 파일 600). `~/Downloads`의 원본과 `~/Documents/nod&try`의 사본은 없앴다(한 곳에만 둔다).
+  위치와 재사용 방법은 `devhohouse-business-info` 스킬의 "키 파일" 절에 적었다. 팀 범위 키라 같은 Apple 팀의 다른 앱도 이 키를 쓴다.
+
+### iOS 푸시 복구 확인 (2026-12-12 22:44 KST) — 해결
+키 등록(22:31 KST경) 뒤 첫 예약 실행(22:40 KST, `notifyMissedActions`·`notifyUnverifiedActions`·`sendInviteReminders`)으로 확인했다.
+- 함수 로그: 22:35 KST 이후 `Invalid APNs credential` 0건, 다른 FCM 오류 0건. 직전 실행(22:10)까지는 실행마다 8~20줄씩 찍혔다.
+- `pushQuota`: 등록 전 1시간에 갱신된 4명 중 전달 1명 → 등록 후 갱신된 7명 **전원 전달**(9건).
+- `sendInviteReminders`는 발송 시간대(현지 10~21시) 밖이라 이번 실행에서 보낸 것이 없다. 내일 낮 실행의 `sent` 값으로 다시 본다(**미확인**).
+- 실기기에서 알림이 뜨는 것은 직접 보지 못했다(**미확인**). 서버가 FCM에 넘기는 데 성공한 것까지 확인했다.
+- 후속: ① 같은 Apple 팀의 다른 앱 Firebase 프로젝트에도 APNs 키가 빠져 있는지 확인 ② 며칠 뒤 코호트 퍼널을 다시 뽑아 7~13일차 운동과 초대→연결 변화를 본다 ③ 초대 리마인드 시점·문구 검토.
